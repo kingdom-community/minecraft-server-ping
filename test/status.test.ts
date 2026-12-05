@@ -137,6 +137,30 @@ describe('parseStatusPayload', () => {
         expect(parseStatusPayload({players: null})?.players).toBeNull();
     });
 
+    // Both fields are counts, and the server chooses them. A negative one is not
+    // a count of anything, and rendered as "-5 / 20" it looks like one.
+    it('nulls the player counts when online is negative', () => {
+        expect(parseStatusPayload({players: {online: -5, max: 20}})?.players).toBeNull();
+    });
+
+    it('nulls the player counts when max is negative', () => {
+        expect(parseStatusPayload({players: {online: 3, max: -1}})?.players).toBeNull();
+    });
+
+    it('keeps the rest of the status when only the player counts are refused', () => {
+        expect(parseStatusPayload({description: 'still here', players: {online: -5, max: 20}})?.motd)
+            .toBe('still here');
+    });
+
+    // A server over capacity reports more online than its ceiling, and an empty
+    // one reports zero, so neither is refused.
+    it('keeps a zero count and a count above the ceiling', () => {
+        expect(parseStatusPayload({players: {online: 0, max: 0}})?.players)
+            .toEqual({online: 0, max: 0, sample: []});
+        expect(parseStatusPayload({players: {online: 25, max: 20}})?.players)
+            .toEqual({online: 25, max: 20, sample: []});
+    });
+
     it('treats an absent sample as an empty one', () => {
         expect(parseStatusPayload({players: {online: 0, max: 20}})?.players)
             .toEqual({online: 0, max: 20, sample: []});

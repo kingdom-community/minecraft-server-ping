@@ -101,6 +101,15 @@ const asFavicon = (value: unknown): string | null =>
 const asFiniteInt = (value: unknown): number | null =>
     typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value) : null;
 
+// A player count, or null. The server chooses it, and a negative number is not
+// a count of anything: rendered as "-5 / 20" it would look like one. Zero is an
+// empty server, and `online` above `max` is a server over capacity, so both
+// are kept.
+const asCount = (value: unknown): number | null => {
+    const count = asFiniteInt(value);
+    return count !== null && count >= 0 ? count : null;
+};
+
 // A sample name is not always a player. Servers fill the sample with lines of
 // text for the hover box in a client's server list, and those carry colour codes
 // the way a MOTD does, so a name is cleaned in the same order as `motd` and
@@ -150,8 +159,8 @@ export const parseStatusPayload = (payload: unknown): ServerStatus | null => {
         : null;
 
     const playersNode = body.players as {online?: unknown; max?: unknown; sample?: unknown} | undefined;
-    const online = asFiniteInt(playersNode?.online);
-    const max = asFiniteInt(playersNode?.max);
+    const online = asCount(playersNode?.online);
+    const max = asCount(playersNode?.max);
     const players = online !== null && max !== null
         ? {online, max, sample: asPlayerSample(playersNode?.sample)}
         : null;
