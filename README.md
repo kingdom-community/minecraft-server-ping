@@ -55,6 +55,9 @@ straight into an `<img src>`. The server chooses that string, so any other value
 (a remote URL, for example) comes back as `null`, and the original stays in
 `result.raw`.
 
+`players` is `null` unless the server sends both `online` and `max` as numbers
+that are not negative, because "-5 / 20" is not a count anyone can use.
+
 `players.sample` holds whatever the server volunteers, which is often lines of
 text for a client's hover box rather than player names. Formatting codes are
 removed from each name, as they are from `motd` and `version`. An entry with no
