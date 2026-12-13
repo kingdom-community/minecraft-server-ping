@@ -43,12 +43,17 @@ if (result.online) {
     console.log(result.latencyMs);        // 41
 } else {
     console.log(result.reason);           // "unreachable" | "timeout" | "malformed" | "invalid-address"
+    console.log(result.address);          // "play.example.com", or null for "invalid-address"
     console.log(result.error.message);
 }
 ```
 
 `ping()` never rejects. Whether a server is up is a fact about the world, not an
 exceptional condition in your program, so it arrives as a value.
+
+A failure still says which server it was about: `host`, `port` and `address`
+are filled in exactly as they would have been on success. They are `null` only
+when `reason` is `invalid-address`, because then there was no server to name.
 
 `favicon` is either a `data:image/png;base64,` URI or `null`, so it can go
 straight into an `<img src>`. The server chooses that string, so any other value

@@ -86,6 +86,9 @@ export interface PingSuccess extends ServerStatus {
 
 export interface PingFailure {
     online: false;
+    // The endpoint that was pinged, exactly as a success would report it, so a
+    // log line can say which server failed. Null only for `invalid-address`,
+    // where no endpoint could be resolved to name.
     host: string | null;
     port: number | null;
     address: string | null;
