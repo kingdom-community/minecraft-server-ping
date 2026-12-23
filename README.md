@@ -58,8 +58,8 @@ when `reason` is `invalid-address`, because then there was no server to name.
 An online server can still leave out parts of its status. `motd`, `version` and
 `protocolVersion` are each `null` when the server omits them, sends the wrong
 type, or, for the two text fields, sends nothing but formatting codes and
-whitespace. One bad field does not affect the others or turn the result into a
-failure, so check each field before you print it.
+whitespace. A missing or unusable field never turns the result into a failure, so
+check each one before you print it.
 
 `favicon` is either a `data:image/png;base64,` URI or `null`, so it can go
 straight into an `<img src>`. The server chooses that string, so any other value
