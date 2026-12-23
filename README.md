@@ -55,6 +55,12 @@ A failure still says which server it was about: `host`, `port` and `address`
 are filled in exactly as they would have been on success. They are `null` only
 when `reason` is `invalid-address`, because then there was no server to name.
 
+An online server can still leave out parts of its status. `motd`, `version` and
+`protocolVersion` are each `null` when the server omits them, sends the wrong
+type, or, for the two text fields, sends nothing but formatting codes and
+whitespace. One bad field does not affect the others or turn the result into a
+failure, so check each field before you print it.
+
 `favicon` is either a `data:image/png;base64,` URI or `null`, so it can go
 straight into an `<img src>`. The server chooses that string, so any other value
 (a remote URL, for example) comes back as `null`, and the original stays in
@@ -197,6 +203,10 @@ It reads the variable on every call rather than caching it at import time, so a
 process that changes it — or a test that stubs it — gets the current value.
 A `null` variable name counts as no name, the same as `undefined`, so
 `endpointFromEnv(null, env)` reads `MINECRAFT_SERVER_ADDRESS` from `env`.
+
+It returns the same `{host, port, display}` as `parseServerAddress()`, or `null`
+when the variable is unset or does not hold a usable address. Check for `null`
+before using the result.
 
 ## The protocol, briefly
 
